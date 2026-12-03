@@ -1,4 +1,4 @@
-package com.example.evchargemanager
+package com.example.evchargemanager.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

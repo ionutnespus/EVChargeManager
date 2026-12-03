@@ -1,4 +1,4 @@
-package com.example.evchargemanager
+package com.example.evchargemanager.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -9,6 +9,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.evchargemanager.ui.theme.EvColors
 import kotlin.math.roundToInt
 
 /**
