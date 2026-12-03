@@ -22,13 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.evchargemanager.ui.charging.dialogs.ChargeLimitDialog
-import com.example.evchargemanager.ChargeSchedule
 import com.example.evchargemanager.ChargeStatus
-import com.example.evchargemanager.ui.charging.dialogs.ChargingCompletedDialog
-import com.example.evchargemanager.ui.charging.dialogs.EvButton
 import com.example.evchargemanager.R
-import com.example.evchargemanager.ui.charging.dialogs.ScheduledChargingDialog
+import com.example.evchargemanager.ui.charging.dialogs.EvButton
 import com.example.evchargemanager.ui.components.SessionCard
 import com.example.evchargemanager.ui.components.SettingsCard
 import com.example.evchargemanager.ui.components.StatItem
