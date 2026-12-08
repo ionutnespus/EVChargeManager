@@ -40,8 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.evchargemanager.ChargeSchedule
-import com.example.evchargemanager.WEEK_DAYS
+import com.example.evchargemanager.domain.model.ChargeSchedule
+import com.example.evchargemanager.util.WEEK_DAYS
 import com.example.evchargemanager.ui.theme.EvColors
 
 @Composable

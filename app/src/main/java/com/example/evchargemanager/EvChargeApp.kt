@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.example.evchargemanager.domain.model.ChargeSchedule
+import com.example.evchargemanager.domain.model.ChargeStatus
 import com.example.evchargemanager.ui.charging.ChargingScreen
 import com.example.evchargemanager.ui.charging.dialogs.ChargeLimitDialog
 import com.example.evchargemanager.ui.charging.dialogs.ChargingCompletedDialog
@@ -17,6 +19,7 @@ import com.example.evchargemanager.ui.charging.dialogs.ChargingInterruptedDialog
 import com.example.evchargemanager.ui.charging.dialogs.ScheduledChargingDialog
 import com.example.evchargemanager.ui.charging.dialogs.StopChargingDialog
 import com.example.evchargemanager.ui.components.ScaledToDesign
+import com.example.evchargemanager.util.timeText
 import kotlinx.coroutines.delay
 
 /** Which dialog is open on top of the main screen (NONE = no dialog). */
