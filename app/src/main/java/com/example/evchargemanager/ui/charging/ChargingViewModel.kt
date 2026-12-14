@@ -48,14 +48,18 @@ class ChargingViewModel(
         )
 
     init {
-        // Open the "Charging completed" dialog when the status goes CHARGING -> COMPLETE.
+        // Open dialogs on changes coming from the car.
         viewModelScope.launch {
-            var previous: ChargeStatus? = null
+            var previous: ChargingStatus? = null
             observeCharging().collect { charging ->
-                if (previous == ChargeStatus.CHARGING && charging.status == ChargeStatus.COMPLETE) {
+                if (previous?.status == ChargeStatus.CHARGING && charging.status == ChargeStatus.COMPLETE) {
                     openDialog.value = EvDialog.COMPLETED
                 }
-                previous = charging.status
+                // Lost the car (e.g. Docker stopped) -> "Charging interrupted"
+                if (previous?.connected == true && !charging.connected) {
+                    openDialog.value = EvDialog.INTERRUPTED
+                }
+                previous = charging
             }
         }
     }
