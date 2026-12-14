@@ -10,7 +10,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.evchargemanager.EvChargeApp
+import com.example.evchargemanager.ui.charging.ChargingContent
+import com.example.evchargemanager.ui.charging.ChargingRoute
+import com.example.evchargemanager.ui.charging.ChargingUiState
 import com.example.evchargemanager.ui.theme.EVChargeManagerTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,7 +22,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             EVChargeManagerTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    EvChargeApp(
+                    ChargingRoute(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -34,6 +36,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GreetingPreview() {
     EVChargeManagerTheme {
-        EvChargeApp()
+        ChargingContent(state = ChargingUiState())
     }
 }

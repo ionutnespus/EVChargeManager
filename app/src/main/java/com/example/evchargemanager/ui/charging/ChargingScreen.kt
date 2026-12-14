@@ -29,13 +29,13 @@ import com.example.evchargemanager.ui.components.SessionCard
 import com.example.evchargemanager.ui.components.SettingsCard
 import com.example.evchargemanager.ui.components.StatItem
 import com.example.evchargemanager.ui.theme.EvColors
-import kotlin.math.roundToInt
 
 @Composable
 fun ChargingScreen(
     status: ChargeStatus = ChargeStatus.CHARGING,
     batteryPercent: Int = 62,
     chargeLimit: Int = 80,
+    minutesRemaining: Int = 34,
     scheduleText: String = "Off",
     onStopClick: () -> Unit = {},
     onStartClick: () -> Unit = {},
@@ -43,10 +43,6 @@ fun ChargingScreen(
     onScheduleClick: () -> Unit = {},
     onRangeInfoClick: () -> Unit = {}
 ) {
-    // Rough estimate: about 1.9 minutes per percent (62% -> 80% in 34 min, like the design)
-    val minutesRemaining =
-        if (status == ChargeStatus.CHARGING) ((chargeLimit - batteryPercent) * 1.9).roundToInt() else 0
-
     Column(
         modifier = Modifier
             .fillMaxSize()
