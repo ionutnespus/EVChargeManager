@@ -1,5 +1,8 @@
 package com.example.evchargemanager.ui.components
 
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,4 +38,14 @@ fun StatItem(value: String, label: String, modifier: Modifier = Modifier.Compani
             }
         }
     }
+}
+
+/** Thin vertical line between two stats, like in the mockup. */
+@Composable
+fun StatDivider() {
+    VerticalDivider(
+        color = EvColors.Divider,
+        thickness = 1.dp,
+        modifier = Modifier.fillMaxHeight().padding(vertical = 6.dp)
+    )
 }

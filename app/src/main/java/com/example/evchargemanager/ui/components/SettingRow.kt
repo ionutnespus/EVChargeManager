@@ -40,13 +40,14 @@ fun SettingRow(icon: ImageVector, title: String, subtitle: String, value: String
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = EvColors.TextPrimary
             )
-            Text(subtitle, fontSize = 17.sp, color = EvColors.TextSecondary)
+            Text(subtitle, fontSize = 17.sp, color = EvColors.TextSecondary, modifier = Modifier.padding(top = 2.dp))
         }
-        Text(value, fontSize = 20.sp)
+        Text(value, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = EvColors.TextPrimary)
+        Spacer(Modifier.width(8.dp))
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
     }
 }

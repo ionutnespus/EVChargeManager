@@ -31,8 +31,8 @@ fun SessionCard(modifier: Modifier = Modifier.Companion) {
                 Spacer(Modifier.width(24.dp))
                 Text(
                     "Charging Session",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = EvColors.TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
@@ -59,6 +59,6 @@ fun SessionLine(label: String, value: String) {
             color = EvColors.TextSecondary,
             modifier = Modifier.weight(1f)
         )
-        Text(value, fontSize = 17.sp, color = EvColors.TextSecondary)
+        Text(value, fontSize = 17.sp, color = EvColors.TextPrimary)
     }
 }

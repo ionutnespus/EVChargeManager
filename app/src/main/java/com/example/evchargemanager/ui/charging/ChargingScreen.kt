@@ -1,5 +1,10 @@
 package com.example.evchargemanager.ui.charging
 
+import com.example.evchargemanager.ui.components.StatDivider
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -67,20 +72,35 @@ fun ChargingScreen(
             )
 
             // Top-left texts: they change with the status
+
             Column(modifier = Modifier.align(Alignment.TopStart)) {
-                Text("Charging", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = EvColors.TextPrimary)
-                val line1 = when (status) {
-                    ChargeStatus.CHARGING -> "$minutesRemaining min remaining"
+                val title = when (status) {
+                    ChargeStatus.CHARGING -> "Charging"
                     ChargeStatus.STOPPED -> "Charging stopped"
                     ChargeStatus.COMPLETE -> "Charging complete"
                 }
-                val line2 = when (status) {
-                    ChargeStatus.CHARGING -> "to reach $chargeLimit%"
-                    ChargeStatus.STOPPED -> "Tap Start Charging to resume."
-                    ChargeStatus.COMPLETE -> "Your vehicle is ready to drive."
+                Text(title, fontSize = 44.sp, fontWeight = FontWeight.Bold, color = EvColors.TextPrimary)
+                Spacer(Modifier.height(20.dp))
+                when (status) {
+                    ChargeStatus.CHARGING -> {
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(SpanStyle(fontSize = 40.sp, fontWeight = FontWeight.Bold)) {
+                                    append("$minutesRemaining")
+                                }
+                                append(" min remaining")
+                            },
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = EvColors.TextPrimary
+                        )
+                        Text("to reach $chargeLimit%", fontSize = 24.sp, color = EvColors.TextSecondary)
+                    }
+                    ChargeStatus.STOPPED ->
+                        Text("Tap Start Charging to resume", fontSize = 24.sp, color = EvColors.TextSecondary)
+                    ChargeStatus.COMPLETE ->
+                        Text("Charged to $chargeLimit%. Ready to drive.", fontSize = 24.sp, color = EvColors.TextSecondary)
                 }
-                Text(line1, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, color = EvColors.TextPrimary)
-                Text(line2, fontSize = 22.sp, color = EvColors.TextSecondary)
             }
 
             // Battery percent
@@ -113,14 +133,22 @@ fun ChargingScreen(
         }
 
         // ---- Four numbers in a row ----
-        Row(modifier = Modifier.fillMaxWidth()) {
+        // the row is as tall as its tallest item, so the dividers can fill it
+        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             StatItem("125 kW", "Charging Power", Modifier.weight(1f))
-            StatItem("+ 28 kWh", "Energy Added", Modifier.weight(1f))
-            StatItem("$minutesRemaining min", "Time Remaining", Modifier.weight(1f))
+            StatDivider()
+            StatItem("+ 28 kWh", "Energy Added", Modifier.weight(1f).padding(start = 24.dp))
+            StatDivider()
+            StatItem(
+                if (status == ChargeStatus.CHARGING) "$minutesRemaining min" else "--",
+                "Time Remaining",
+                Modifier.weight(1f).padding(start = 24.dp)
+            )
+            StatDivider()
             StatItem(
                 "310 km",
                 "Estimated Range",
-                Modifier.weight(1f),
+                Modifier.weight(1f).padding(start = 24.dp),
                 showInfo = true,
                 onInfoClick = onRangeInfoClick
             )
