@@ -64,6 +64,10 @@ class ChargingViewModel(
                 if (lostCar || unplugged) {
                     openDialog.value = EvDialog.INTERRUPTED
                 }
+                // Charging again (cable back in, or the car is reachable again): the warning is out of date
+                if (previous?.isActive() == false && charging.isActive() && openDialog.value == EvDialog.INTERRUPTED) {
+                    openDialog.value = EvDialog.NONE
+                }
                 previous = charging
             }
         }
@@ -94,11 +98,20 @@ class ChargingViewModel(
         viewModelScope.launch { saveSchedule(schedule) }
     }
 
-    fun onInterruptedClose() = onConfirmStop()  // charging did stop
+    /** Cable out: the car has already stopped, so only close. Otherwise make sure it stops. */
+    fun onInterruptedClose() {
+        if (uiState.value.cableConnected) onConfirmStop() else onDismissDialog()
+    }
+
+    /** Without a cable there is nothing to retry: keep the dialog open. */
     fun onRetry() {
+        if (!uiState.value.cableConnected) return
         openDialog.value = EvDialog.NONE
         viewModelScope.launch { startCharging() }
     }
+
+    /** Really charging right now, and we can see it. */
+    private fun ChargingStatus.isActive() = connected && status == ChargeStatus.CHARGING
 
     private fun toUiState(charging: ChargingStatus, schedule: ChargeSchedule, dialog: EvDialog): ChargingUiState {
         val isCharging = charging.status == ChargeStatus.CHARGING
