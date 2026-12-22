@@ -99,9 +99,10 @@ fun DialogHeader(title: String, onClose: () -> Unit, closeOnRight: Boolean = fal
 
 /** Grey or black rounded button, used on the main screen and in every dialog. */
 @Composable
-fun EvButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier.Companion, dark: Boolean) {
+fun EvButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier.Companion, dark: Boolean, enabled: Boolean = true) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.height(60.dp),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(

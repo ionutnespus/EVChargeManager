@@ -23,7 +23,13 @@ import androidx.compose.ui.unit.sp
 import com.example.evchargemanager.ui.theme.EvColors
 
 @Composable
-fun SessionCard(modifier: Modifier = Modifier.Companion) {
+fun SessionCard(
+    modifier: Modifier = Modifier.Companion,
+    started: String = "9:50 AM",
+    duration: String = "34 min",
+    energyAdded: String = "28 kWh",
+    averagePower: String = "122 kW",
+) {
     Surface(modifier = modifier, shape = RoundedCornerShape(16.dp), color = EvColors.Card) {
         Column(modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -42,10 +48,10 @@ fun SessionCard(modifier: Modifier = Modifier.Companion) {
                 color = EvColors.Divider,
                 modifier = Modifier.padding(vertical = 12.dp)
             )
-            SessionLine("Session Started", "9:50 AM")
-            SessionLine("Duration", "34 min")
-            SessionLine("Energy Added", "28 kWh")
-            SessionLine("Average Power", "122 kW")
+            SessionLine("Session Started", started)
+            SessionLine("Duration", duration)
+            SessionLine("Energy Added", energyAdded)
+            SessionLine("Average Power", averagePower)
         }
     }
 }

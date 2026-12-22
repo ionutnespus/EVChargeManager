@@ -1,0 +1,58 @@
+{
+  "Vehicle": {
+    "type": "branch",
+    "description": "Vehicle root - EV Charge Manager custom VSS overlay",
+    "children": {
+      "EvCharging": {
+        "type": "branch",
+        "description": "Custom signals of the EV Charge Manager app that standard VSS does not have.",
+        "children": {
+          "Schedule": {
+            "type": "branch",
+            "description": "Weekly scheduled (off-peak) charging.",
+            "children": {
+              "IsEnabled": {
+                "type": "actuator",
+                "datatype": "boolean",
+                "description": "True = only charge at the scheduled time on the scheduled days."
+              },
+              "StartTime": {
+                "type": "actuator",
+                "datatype": "string",
+                "description": "Local start time, 24-hour HH:mm, e.g. 23:00."
+              },
+              "Days": {
+                "type": "actuator",
+                "datatype": "string",
+                "description": "Comma-separated days, e.g. MON,TUE,WED,THU,FRI."
+              }
+            }
+          },
+          "Session": {
+            "type": "branch",
+            "description": "Current or last charging session: from plugging the cable in until unplugging it.",
+            "children": {
+              "StartTime": {
+                "type": "sensor",
+                "datatype": "string",
+                "description": "When charging started in this session, ISO-8601 local date-time, e.g. 2026-12-17T09:50:00. Empty = not started."
+              },
+              "Duration": {
+                "type": "sensor",
+                "datatype": "uint32",
+                "unit": "s",
+                "description": "Time spent charging in this session."
+              },
+              "EnergyAdded": {
+                "type": "sensor",
+                "datatype": "float",
+                "unit": "kWh",
+                "description": "Energy delivered to the battery in this session."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

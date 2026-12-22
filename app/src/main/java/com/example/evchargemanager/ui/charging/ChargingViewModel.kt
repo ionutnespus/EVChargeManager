@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Turns car data into ChargingUiState and turns clicks into use-case calls.
@@ -55,8 +58,10 @@ class ChargingViewModel(
                 if (previous?.status == ChargeStatus.CHARGING && charging.status == ChargeStatus.COMPLETE) {
                     openDialog.value = EvDialog.COMPLETED
                 }
-                // Lost the car (e.g. Docker stopped) -> "Charging interrupted"
-                if (previous?.connected == true && !charging.connected) {
+                // Lost the car (e.g. Docker stopped) or the cable was pulled out while charging
+                val lostCar = previous?.connected == true && !charging.connected
+                val unplugged = previous?.status == ChargeStatus.CHARGING && charging.status == ChargeStatus.UNPLUGGED
+                if (lostCar || unplugged) {
                     openDialog.value = EvDialog.INTERRUPTED
                 }
                 previous = charging
@@ -95,18 +100,39 @@ class ChargingViewModel(
         viewModelScope.launch { startCharging() }
     }
 
-    private fun toUiState(charging: ChargingStatus, schedule: ChargeSchedule, dialog: EvDialog) =
-        ChargingUiState(
+    private fun toUiState(charging: ChargingStatus, schedule: ChargeSchedule, dialog: EvDialog): ChargingUiState {
+        val isCharging = charging.status == ChargeStatus.CHARGING
+        val session = charging.session
+        val hasSession = session.startTime != null
+        return ChargingUiState(
             status = charging.status,
             batteryPercent = charging.batteryPercent,
             chargeLimit = charging.chargeLimit,
-            minutesRemaining = if (charging.status == ChargeStatus.CHARGING) charging.minutesToLimit else 0,
+            minutesRemaining = if (isCharging) charging.minutesToLimit else 0,
+            cableConnected = charging.cableConnected,
+            powerText = if (isCharging) "${charging.powerKw.roundToInt()} kW" else "--",
+            energyAddedText = if (hasSession) "+ ${session.energyAddedKwh.kwhText()} kWh" else "--",
+            rangeText = "${charging.rangeKm} km",
+            session = SessionUi(
+                started = session.startTime?.format(TIME_FORMAT) ?: "--",
+                duration = if (hasSession) "${session.durationMinutes} min" else "--",
+                energyAdded = if (hasSession) "${session.energyAddedKwh.kwhText()} kWh" else "--",
+                averagePower = if (hasSession) "${session.averagePowerKw.roundToInt()} kW" else "--",
+            ),
             schedule = schedule,
             scheduleText = if (schedule.enabled) schedule.timeText() else "Off",
+            scheduledStartText = if (schedule.enabled) schedule.timeText() else null,
             openDialog = dialog,
         )
+    }
+
+    /** 0.75 -> "0.8", 28.4 -> "28": one decimal only for small numbers. */
+    private fun Float.kwhText(): String =
+        if (this < 10f) String.format(Locale.US, "%.1f", this) else roundToInt().toString()
 
     companion object {
+        private val TIME_FORMAT = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+
         /** Tells viewModel() how to build this ViewModel from the AppContainer (manual DI). */
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {

@@ -2,6 +2,7 @@ package com.example.evchargemanager.data.fake
 
 import com.example.evchargemanager.domain.model.ChargeSchedule
 import com.example.evchargemanager.domain.model.ChargeStatus
+import com.example.evchargemanager.domain.model.ChargingSession
 import com.example.evchargemanager.domain.model.ChargingStatus
 import com.example.evchargemanager.domain.repository.VehicleEnergyRepository
 import kotlinx.coroutines.CoroutineScope
@@ -12,11 +13,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 import kotlin.math.roundToInt
 
 /**
  * A pretend car for the emulator, previews and tests: while charging, the battery
- * goes up 1% every 2 seconds until it reaches the charge limit.
+ * goes up 1% every 2 seconds until it reaches the charge limit. The cable is always plugged in.
  */
 class FakeVehicleEnergyRepository(
     private val scope: CoroutineScope
@@ -27,7 +29,10 @@ class FakeVehicleEnergyRepository(
             status = ChargeStatus.CHARGING,
             batteryPercent = 62,
             chargeLimit = 80,
-            minutesToLimit = minutesToLimit(62, 80)
+            minutesToLimit = minutesToLimit(62, 80),
+            powerKw = POWER_KW,
+            rangeKm = rangeKm(62),
+            session = ChargingSession(startTime = LocalDateTime.now()),
         )
     )
     override val charging: StateFlow<ChargingStatus> = _charging.asStateFlow()
@@ -44,14 +49,14 @@ class FakeVehicleEnergyRepository(
 
     override suspend fun startCharging() {
         simulation?.cancel()  // never run two loops at once
-        _charging.update { it.copy(status = ChargeStatus.CHARGING) }
+        _charging.update { it.copy(status = ChargeStatus.CHARGING, powerKw = POWER_KW) }
         simulation = scope.launch { simulate() }
     }
 
     override suspend fun stopCharging() {
         simulation?.cancel()
         simulation = null
-        _charging.update { it.copy(status = ChargeStatus.STOPPED, minutesToLimit = 0) }
+        _charging.update { it.copy(status = ChargeStatus.STOPPED, minutesToLimit = 0, powerKw = 0f) }
     }
 
     override suspend fun setChargeLimit(percent: Int) {
@@ -72,12 +77,21 @@ class FakeVehicleEnergyRepository(
         while (_charging.value.status == ChargeStatus.CHARGING) {
             delay(2000)
             _charging.update {
-                if (it.batteryPercent + 1 >= it.chargeLimit) {
-                    it.copy(batteryPercent = it.chargeLimit, status = ChargeStatus.COMPLETE, minutesToLimit = 0)
-                } else {
-                    val newPercent = it.batteryPercent + 1
-                    it.copy(batteryPercent = newPercent, minutesToLimit = minutesToLimit(newPercent, it.chargeLimit))
-                }
+                val newPercent = (it.batteryPercent + 1).coerceAtMost(it.chargeLimit)
+                val done = newPercent >= it.chargeLimit
+                val session = it.session.copy(
+                    durationMinutes = it.session.durationMinutes + 1,
+                    energyAddedKwh = it.session.energyAddedKwh + KWH_PER_PERCENT,
+                    averagePowerKw = POWER_KW,
+                )
+                it.copy(
+                    batteryPercent = newPercent,
+                    status = if (done) ChargeStatus.COMPLETE else ChargeStatus.CHARGING,
+                    minutesToLimit = if (done) 0 else minutesToLimit(newPercent, it.chargeLimit),
+                    powerKw = if (done) 0f else POWER_KW,
+                    rangeKm = rangeKm(newPercent),
+                    session = session,
+                )
             }
         }
     }
@@ -85,4 +99,12 @@ class FakeVehicleEnergyRepository(
     // Rough estimate: about 1.9 minutes per percent (62% -> 80% in 34 min, like the design)
     private fun minutesToLimit(battery: Int, limit: Int): Int =
         ((limit - battery).coerceAtLeast(0) * 1.9).roundToInt()
+
+    private fun rangeKm(percent: Int) = (percent * KM_PER_PERCENT).roundToInt()
+
+    private companion object {
+        const val POWER_KW = 24f
+        const val KWH_PER_PERCENT = 0.75f   // 75 kWh battery
+        const val KM_PER_PERCENT = 4.5f
+    }
 }
