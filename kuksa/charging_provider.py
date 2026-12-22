@@ -4,6 +4,8 @@ Pretend EV (the "provider" side) for the KUKSA Databroker. It plays the car:
 - Reads what the app (or the CLI) asks for: StartStopCharging, ChargeLimit, schedule targets.
 - Reads the charging cable sensor. YOU plug/unplug the cable from the CLI:
       publish Vehicle.Powertrain.TractionBattery.Charging.ChargingPort.AnyPosition.IsChargingCableConnected false
+- Lets YOU set the battery level from the CLI (it continues from that value):
+      publish Vehicle.Powertrain.TractionBattery.StateOfCharge.Displayed 30
 - Publishes every 2 s: battery %, IsCharging, TimeToComplete, power, range, session data.
 
 Rules (like a real car):
@@ -43,6 +45,7 @@ SESSION_START, SESSION_DURATION, SESSION_ENERGY = f"{SES}.StartTime", f"{SES}.Du
 CAPACITY_KWH = 75.0
 KWH_PER_PERCENT = CAPACITY_KWH / 100
 KM_PER_KWH = 6.0
+STEP_SECONDS = 2  # one step = +1 %. Bigger number = slower charging
 DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 
 
@@ -62,6 +65,7 @@ def seconds_to_limit(soc, limit):
 
 
 soc = 62.0
+published_soc = None  # what we wrote last; another value in the broker means the CLI changed it
 limit = 80
 charging = False
 plugged = None
@@ -137,6 +141,12 @@ with VSSClient("127.0.0.1", 55555) as client:
             print(f"Charge limit: {limit}%")
             client.set_current_values({CHARGE_LIMIT: Datapoint(limit)})
 
+        # The battery level: did someone publish a new one from the CLI?
+        broker_soc = value(client.get_current_values([SOC]).get(SOC))
+        if published_soc is not None and broker_soc is not None and abs(broker_soc - published_soc) > 0.01:
+            soc = min(max(float(broker_soc), 0.0), 100.0)
+            print(f"Battery level set from outside: {soc:.0f}%")
+
         # 5. Charge one step (+1 %) if allowed
         was_charging = charging
         charging = plugged and wants_charge and soc < limit
@@ -164,6 +174,7 @@ with VSSClient("127.0.0.1", 55555) as client:
             RANGE: Datapoint(int(soc / 100 * CAPACITY_KWH * KM_PER_KWH * 1000)),
             AVERAGE_POWER: Datapoint(round(avg, 1)),
         })
+        published_soc = soc
         custom(lambda: client.set_current_values({
             SESSION_START: Datapoint(session["start"]),
             SESSION_DURATION: Datapoint(int(session["seconds"])),
@@ -171,4 +182,4 @@ with VSSClient("127.0.0.1", 55555) as client:
         }))
         print(f"SoC {soc:.0f}%  cable={'in' if plugged else 'out'}  charging={charging}  "
               f"power={power:.0f} kW  limit={limit}%")
-        time.sleep(2)
+        time.sleep(STEP_SECONDS)

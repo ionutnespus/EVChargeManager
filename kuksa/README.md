@@ -40,3 +40,11 @@ After changing `ev_charging_vss.json`, restart the broker (and then the provider
     actuate Vehicle.EvCharging.Schedule.Days MON,TUE,WED,THU,FRI,SAT,SUN
 
 `publish` = what the car reports (sensors). `actuate` = a request; the provider has to run to apply it.
+
+## Reset the values (CLI, provider running)
+
+    actuate Vehicle.Powertrain.TractionBattery.Charging.StartStopCharging STOP
+    actuate Vehicle.Powertrain.TractionBattery.Charging.ChargeLimit 80
+    publish Vehicle.Powertrain.TractionBattery.StateOfCharge.Displayed 30
+
+Unplugging and plugging the cable back in resets the session values. Slower charging: raise `STEP_SECONDS` in the provider.

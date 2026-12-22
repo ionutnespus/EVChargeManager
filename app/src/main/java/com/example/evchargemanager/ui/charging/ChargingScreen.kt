@@ -109,7 +109,7 @@ fun ChargingScreen(
                     ChargeStatus.UNPLUGGED ->
                         Text("Plug in the charging cable to start", fontSize = 24.sp, color = EvColors.TextSecondary)
                     ChargeStatus.COMPLETE ->
-                        Text("Charged to $chargeLimit%. Ready to drive.", fontSize = 24.sp, color = EvColors.TextSecondary)
+                        Text("Charged to $batteryPercent%. Ready to drive.", fontSize = 24.sp, color = EvColors.TextSecondary)
                 }
             }
 

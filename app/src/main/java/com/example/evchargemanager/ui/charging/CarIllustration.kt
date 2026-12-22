@@ -1,12 +1,13 @@
 package com.example.evchargemanager.ui.charging
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -14,6 +15,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.evchargemanager.R
+import kotlin.math.abs
 
 /** Width / height of ev_car.png and ev_car_unplugged.png. */
 const val CAR_ASPECT_RATIO = 1200f / 309f
@@ -28,11 +30,13 @@ private val BatteryCharge = Color(0xFF14E26A)
 @Composable
 fun CarIllustration(batteryPercent: Int, cableConnected: Boolean, modifier: Modifier = Modifier) {
     val picture = if (cableConnected) R.drawable.ev_car else R.drawable.ev_car_unplugged
-    // Glides to the new level instead of jumping 1% at a time
-    val level by animateFloatAsState(
-        targetValue = batteryPercent.coerceIn(0, 100) / 100f,
-        label = "battery level"
-    )
+    // Small steps (charging) glide. Big jumps, like the first value after the app starts,
+    // are shown at once: gliding from 0% would look like charging in a second.
+    val target = batteryPercent.coerceIn(0, 100) / 100f
+    val level = remember { Animatable(target) }
+    LaunchedEffect(target) {
+        if (abs(target - level.value) > 0.05f) level.snapTo(target) else level.animateTo(target)
+    }
 
     Box(modifier) {
         Image(
@@ -53,7 +57,7 @@ fun CarIllustration(batteryPercent: Int, cableConnected: Boolean, modifier: Modi
             }
 
             drawPath(fill(1f), BatteryEmpty)      // hides the green that is part of the picture
-            drawPath(fill(level), BatteryCharge)
+            drawPath(fill(level.value), BatteryCharge)
         }
     }
 }
